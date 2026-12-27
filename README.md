@@ -46,6 +46,8 @@ npm run examples                          # rebuild examples/*.re7 from their fo
 npm run dev                               # web page on a local server
 ```
 
+To change the format itself, follow the [checklist](.claude/skills/re7-format-change/SKILL.md): it is also a skill for coding agents.
+
 ## License
 
 © 2026 Cedric Darricau.
