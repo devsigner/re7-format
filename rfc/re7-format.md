@@ -4,7 +4,7 @@
 |---|---|
 | Format version | **4** |
 | Status | Stable |
-| Date | 2026-12-27 |
+| Date | 2026-12-28 |
 | Author | Cedric Darricau |
 | License | [CC BY 4.0](../LICENSE-docs) |
 
@@ -608,7 +608,13 @@ This section describes how Re7 imports a file, so that producers know what to ex
 
 1. **Validation.** An invalid file is refused as a whole, and nothing is written.
 2. **Preview.** The user sees who the file comes from and what it will change, then confirms.
-3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. Two ingredients of the file whose names have the same slug may therefore become one. An ingredient the user has renamed or replaced is still recognized. The keys of `shoppingAdjustments` follow the ingredient this step ends up with, in the form its `cumulable` calls for ([10.3](#103-line-key)). An adjustment without a family is dropped when the `cumulable` of that ingredient is `true`. One with a family is dropped when it is `false`, unless `hidden` is `true`: its `delta` is not in the unit of that line. Adjustments that now share a key are merged as in [12](#12-versions).
+3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. Two ingredients of the file whose names have the same slug may therefore become one. An ingredient the user has renamed or replaced is still recognized. The keys of `shoppingAdjustments` follow the ingredient this step ends up with, in the form its `cumulable` calls for ([10.3](#103-line-key)):
+   - `cumulable` is `true`, removed line without a family: it becomes one removed line per family, each with its computed quantity as `hiddenBaseAmount`. The families and quantities are those that the recipes on the menu and the `manualItems` of the file ask of the ingredient of the file, before it is matched. The line is dropped instead when it was already back on the list, that is when the sum of these quantities, without any conversion, exceeds its own `hiddenBaseAmount`.
+   - `cumulable` is `true`, changed quantity without a family: it is dropped.
+   - `cumulable` is `false`, adjustment with a family: it is dropped unless `hidden` is `true`, because its `delta` is not in the unit of that line.
+   - Any other adjustment is kept.
+
+   Adjustments that now share a key are merged as in [12](#12-versions).
 4. **Recipes.** An unknown `id` is added. A known `id` is replaced only if `updatedAt` is more recent than the local one, unless the user asks to replace everything. When the new version has no `image`, the local picture is kept.
 5. **Personal data.** Those of a backup replace the data of the device.
 6. Everything is written, or nothing.

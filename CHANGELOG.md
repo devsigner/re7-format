@@ -24,6 +24,10 @@ Two things have versions here: the **format**, written in the `version` field of
 
 ## Repository
 
+### 1.1.3 (2026-12-28)
+
+- Specification, import: a removed line of an ingredient that is not cumulative stays removed when the ingredient of the device is. The format version does not change.
+
 ### 1.1.2 (2026-12-27)
 
 - Specification, conversion from version 1: a removed line whose `hiddenBaseAmount` is absent or `null` stays removed, also when merged with another.
