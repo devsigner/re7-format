@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, stat } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { LIMITS } from '../src/archive.js';
+import { LIMITS, tooLargeReport } from '../src/archive.js';
 import { groupIssues, messageOf } from '../src/messages.js';
 import { validate } from '../src/node.js';
 
@@ -20,12 +20,13 @@ const SHOWN_PER_CODE = 5;
 const MAX_LINE_LENGTH = 400;
 
 // Names and values come from a file that may be hostile: a control character could erase or forge a line of the report
-const print = (line) => {
+const printable = (line) => {
   const safe = line.replace(/\p{C}/gu, (char) => `\\u{${char.codePointAt(0).toString(16)}}`);
-  console.log(safe.length > MAX_LINE_LENGTH ? `${safe.slice(0, MAX_LINE_LENGTH)}…` : safe);
+  return safe.length > MAX_LINE_LENGTH ? `${safe.slice(0, MAX_LINE_LENGTH)}…` : safe;
 };
+const print = (line) => console.log(printable(line));
 
-const printReport = (file, { ok, summary, issues }) => {
+const printReport = (file, { ok, summary, truncated, issues }) => {
   print(`${ok ? '✔' : '✘'} ${file}: ${ok ? 'valid' : 'invalid'}`);
   if (summary) {
     const { container, kind, version, recipes, ingredients, images } = summary;
@@ -37,15 +38,13 @@ const printReport = (file, { ok, summary, issues }) => {
     }
     if (same.length > SHOWN_PER_CODE) print(`  ${severity} [${code}] … and ${same.length - SHOWN_PER_CODE} more`);
   }
+  if (truncated) print('  Too many problems: some are not counted.');
 };
 
 const check = async (file) => {
   const { size } = await stat(file);
-  if (size > LIMITS.archiveBytes) {
-    // Reported without filling the memory with a file that no limit allows
-    const issue = { severity: 'error', code: 'archive-too-large', location: '', params: { limit: LIMITS.archiveBytes } };
-    return { valid: false, summary: null, issues: [issue] };
-  }
+  // Reported without filling the memory with a file that no limit allows
+  if (size > LIMITS.archiveBytes) return tooLargeReport(LIMITS.archiveBytes);
   return validate(new Uint8Array(await readFile(file)));
 };
 
@@ -77,7 +76,7 @@ const main = async () => {
     try {
       report = await check(file);
     } catch (error) {
-      console.error(`✘ ${file}: cannot be read (${error.message})`);
+      console.error(printable(`✘ ${file}: cannot be read (${error.message})`));
       exit = EXIT.failure;
       continue;
     }
@@ -87,7 +86,11 @@ const main = async () => {
       reports.push({ file, ...report, valid: ok, issues: report.issues.map((issue) => ({ ...issue, message: messageOf(issue) })) });
     } else printReport(file, { ...report, ok });
   }
-  if (values.json) console.log(JSON.stringify(reports, null, 2));
+  if (values.json) {
+    // Still JSON: only the way of writing these characters changes
+    const escapeUnits = (char) => char.split('').map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`).join('');
+    console.log(JSON.stringify(reports, null, 2).replace(/(?!\n)\p{C}/gu, escapeUnits));
+  }
   return exit;
 };
 

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { LIMITS, listEntries, readEntry } from '../src/archive.js';
+import { IMAGE_PATH, LIMITS, listEntries, readEntry } from '../src/archive.js';
 import { schemas, validate } from '../src/node.js';
 import { FORMAT_VERSION, slugify } from '../src/rules.js';
 import { ROOT, jsonOf, loadExample, readText, zipOf } from './helpers.js';
@@ -30,6 +30,18 @@ describe('specification', () => {
       assert.deepEqual(firstColumn(`list: ${list}`), schemas.common.$defs[list].enum.filter((value) => value !== null));
     });
   }
+
+  it('has the same patterns wherever one is written twice', () => {
+    const { date, optionalDate } = schemas.common.$defs;
+    assert.equal(optionalDate.pattern, date.pattern);
+    const inSchema = new RegExp(schemas.recipes.properties.recipes.items.properties.image.pattern);
+    for (const path of ['images/a.jpg', 'images/A_b-1.x.JPEG', 'images/a.webp', 'images/a.PnG', 'images/a.gif', 'images/é.jpg', 'images/a/b.jpg', 'images/.jpg', 'a.jpg']) {
+      assert.equal(inSchema.test(path), IMAGE_PATH.test(path), path);
+    }
+    // Known difference: see IMAGE_PATH
+    assert.equal(inSchema.test('Images/a.jpg'), false);
+    assert.equal(IMAGE_PATH.test('Images/a.jpg'), true);
+  });
 
   it('computes the slugs it shows', () => {
     const rows = rfc.split('<!-- slugs -->')[1].split('\n\n')[0].trim().split('\n').slice(2);

@@ -1,7 +1,8 @@
 // Validates a .re7 archive, or its JSON variant, held in memory. Runs in Node and in browsers.
 
-import { ArchiveError, IMAGE_PATH, JSON_FILES, LIMITS, isZip, listEntries, readEntry } from './archive.js';
+import { ArchiveError, IMAGE_PATH, JSON_FILES, LIMITS, isKnownMethod, isZip, listEntries, readEntry } from './archive.js';
 import { FORMAT_VERSION, checkRules } from './rules.js';
+import { checkSchema, findUnknownFields, isObject } from './structure.js';
 
 const SCHEMA_OF = {
   'manifest.json': 'manifest',
@@ -17,10 +18,11 @@ const SYSTEM_FILE = /(^|\/)(__MACOSX\/|\.DS_Store$)/;
 
 const NOT_READABLE_AS_RE7 = new Set(['not-re7', 'missing-version', 'newer-version', 'unsupported-version']);
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+// Problems listed for each code: a hostile file could hold millions
+const MAX_PER_CODE = 1000;
 
 const isUnsafePath = (name) =>
-  name.startsWith('/') || name.includes('\\') || name.includes('\0') || /^[a-z]:/i.test(name) || name.split('/').includes('..');
+  name.startsWith('/') || name.includes('\\') || name.includes('\0') || /^[a-z]:\//i.test(name) || name.split('/').includes('..');
 
 const startsWith = (bytes, signature, offset = 0) => signature.every((byte, n) => bytes[offset + n] === byte);
 const RIFF = [0x52, 0x49, 0x46, 0x46];
@@ -36,45 +38,6 @@ const imageType = (bytes) => {
 const extensionOf = (name) => name.split('.').pop().toLowerCase().replace('jpeg', 'jpg');
 
 const pointer = (path) => path.map((key) => `/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`).join('');
-
-const patternCode = (pattern) => {
-  if (pattern === '\\S') return 'blank-text';
-  if (pattern.startsWith('^images/')) return 'bad-image-path';
-  if (pattern.startsWith('^https')) return 'bad-url';
-  return 'bad-date';
-};
-
-/** Value found at a JSON pointer, shown in the messages. */
-const valueAt = (document, instancePath) =>
-  instancePath.split('/').slice(1).reduce((value, key) => value?.[key.replaceAll('~1', '/').replaceAll('~0', '~')], document);
-
-const SCHEMA_ISSUES = {
-  required: ({ params }) => ['missing-field', { field: params.missingProperty }],
-  type: ({ params }) => ['wrong-type', { expected: [params.type].flat().join(' / ') }],
-  enum: (_, value) => ['unknown-value', { value }],
-  const: (_, value) => ['unknown-value', { value }],
-  pattern: ({ params }, value) => [patternCode(params.pattern), { value }],
-  minimum: ({ params }, value) => ['out-of-range', { value, bound: `≥ ${params.limit}` }],
-  maximum: ({ params }, value) => ['out-of-range', { value, bound: `≤ ${params.limit}` }],
-};
-
-const resolve = (schemas, schema) => {
-  if (!schema?.$ref) return schema;
-  return schemas.common.$defs[schema.$ref.split('/').pop()];
-};
-
-/** Reports the fields that the schema does not describe: consumers ignore them. */
-const findUnknownFields = (schemas, rawSchema, value, path, report) => {
-  const schema = resolve(schemas, rawSchema);
-  if (Array.isArray(value) && schema?.items) {
-    value.forEach((item, n) => findUnknownFields(schemas, schema.items, item, [...path, n], report));
-  } else if (isObject(value) && schema?.properties) {
-    for (const [key, child] of Object.entries(value)) {
-      if (Object.hasOwn(schema.properties, key)) findUnknownFields(schemas, schema.properties[key], child, [...path, key], report);
-      else report([...path, key], key);
-    }
-  }
-};
 
 const parseJson = (bytes) => {
   const hasBom = startsWith(bytes, [0xef, 0xbb, 0xbf]);
@@ -131,6 +94,7 @@ const selectEntries = (list, add) => {
     names.add(name);
     if (!isJson && !isImage) {
       if (entry.encrypted) add('error', 'file-encrypted', name);
+      if (!isKnownMethod(entry)) add('error', 'file-compression', name, [], { method: entry.method });
       if (isUnsafePath(name)) add('error', 'unsafe-path', name);
       else if (!name.endsWith('/') && !SYSTEM_FILE.test(name)) add('warning', 'unknown-file', name);
       continue;
@@ -212,19 +176,6 @@ const summarize = (documents, archive) => {
 export const createValidator = ({ checks, schemas }) => {
   const looksLikeDate = (value) => new RegExp(schemas.common.$defs.date.pattern).test(value);
 
-  const checkSchema = (name, document, add) => {
-    const check = checks[SCHEMA_OF[name]];
-    if (check(document)) return;
-    const wrongType = new Set(check.errors.filter(({ keyword }) => keyword === 'type').map(({ instancePath }) => instancePath));
-    for (const error of check.errors) {
-      // A value of the wrong type is not in the list of allowed values either: one problem, reported once
-      if (error.keyword === 'enum' && wrongType.has(error.instancePath)) continue;
-      const [code, params] = SCHEMA_ISSUES[error.keyword](error, valueAt(document, error.instancePath));
-      const path = error.instancePath.split('/').slice(1).map((key) => key.replaceAll('~1', '/').replaceAll('~0', '~'));
-      add('error', code, name, path, params);
-    }
-  };
-
   const run = async (bytes, add) => {
     const { documents, archive } = isZip(bytes) ? await readArchive(bytes, add) : readJsonVariant(bytes, add);
     const manifest = documents['manifest.json'];
@@ -235,8 +186,9 @@ export const createValidator = ({ checks, schemas }) => {
     if (versionError) throw new ArchiveError(...versionError);
 
     for (const [name, document] of Object.entries(documents)) {
-      checkSchema(name, document, add);
-      findUnknownFields(schemas, schemas[SCHEMA_OF[name]], document, [], (path, field) => add('warning', 'unknown-field', name, path, { field }));
+      const schema = SCHEMA_OF[name];
+      checkSchema(checks[schema], document, (code, path, params) => add('error', code, name, path, params));
+      findUnknownFields(schemas, schemas[schema], document, (code, path, params) => add('warning', code, name, path, params));
     }
     checkRules(
       {
@@ -256,6 +208,8 @@ export const createValidator = ({ checks, schemas }) => {
 
   return async (bytes) => {
     const issues = [];
+    const counts = new Map();
+    let truncated = false;
     const inArchive = isZip(bytes);
     const location = (file, path) => {
       if (inArchive) return path.length > 0 ? `${file}#${pointer(path)}` : file;
@@ -263,6 +217,12 @@ export const createValidator = ({ checks, schemas }) => {
       return full.length > 0 ? `#${pointer(full)}` : '';
     };
     const add = (severity, code, file, path = [], params = {}) => {
+      const count = (counts.get(code) ?? 0) + 1;
+      counts.set(code, count);
+      if (count > MAX_PER_CODE) {
+        truncated = true;
+        return;
+      }
       issues.push({ severity, code, location: location(file, path), params });
     };
     let summary = null;
@@ -271,11 +231,14 @@ export const createValidator = ({ checks, schemas }) => {
     } catch (error) {
       if (!(error instanceof ArchiveError)) throw error;
       // Not a file this specification describes: anything found so far would be misleading
-      if (NOT_READABLE_AS_RE7.has(error.code)) issues.length = 0;
+      if (NOT_READABLE_AS_RE7.has(error.code)) {
+        issues.length = 0;
+        truncated = false;
+      }
       const { file = '', ...params } = error.params;
       add('error', error.code, file, [], params);
     }
     issues.sort((a, b) => a.severity.localeCompare(b.severity));
-    return { valid: issues.every(({ severity }) => severity !== 'error'), summary, issues };
+    return { valid: issues.every(({ severity }) => severity !== 'error'), summary, truncated, issues };
   };
 };

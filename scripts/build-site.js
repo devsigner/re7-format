@@ -7,7 +7,7 @@ import standaloneCode from 'ajv/dist/standalone/index.js';
 import { build } from 'esbuild';
 import { schemas } from '../src/node.js';
 import { FORMAT_VERSION } from '../src/rules.js';
-import { AJV_OPTIONS } from '../src/schemas.js';
+import { compileSchemas } from '../src/schemas.js';
 import { serve } from './serve.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -26,8 +26,7 @@ const schemasPlugin = {
       contents: `export { default as checks } from 'compiled'; export const schemas = ${JSON.stringify(schemas)};`,
     }));
     onLoad({ filter: /^compiled$/, namespace: 'schemas' }, () => {
-      const ajv = new Ajv2020({ ...AJV_OPTIONS, schemas: Object.values(schemas), code: { source: true } });
-      const ids = Object.fromEntries(Object.entries(schemas).filter(([name]) => name !== 'common').map(([name, { $id }]) => [name, $id]));
+      const { ajv, ids } = compileSchemas(Ajv2020, schemas, { code: { source: true } });
       return { contents: standaloneCode(ajv, ids), resolveDir: path('.') };
     });
   },

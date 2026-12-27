@@ -17,9 +17,9 @@ const TYPES = {
 
 export const serve = async (port = 0) => {
   const server = createServer(async (request, response) => {
-    // The URL parser resolves « .. », so the path cannot leave dist/
-    const { pathname } = new URL(request.url, 'http://localhost');
+    // The URL parser refuses some addresses, and resolves « .. », so the path cannot leave dist/
     try {
+      const { pathname } = new URL(request.url, 'http://localhost');
       if (!pathname.startsWith(BASE)) throw new Error('outside the site');
       const file = new URL(`./${pathname.slice(BASE.length) || 'index.html'}`, DIST);
       if (!file.href.startsWith(DIST.href)) throw new Error('outside the site');

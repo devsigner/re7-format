@@ -23,7 +23,7 @@ const toBytes = (content) =>
  * Minimal zip writer, able to write wrong archives.
  * Each entry: [name, content, { method, flags, crc, size, offset, streamed }].
  */
-export const makeZip = (entries, { date = 0x5b9b, count, prefix = '' } = {}) => {
+export const makeZip = (entries, { date = 0x5b9b, count, prefix = '', lastExtra = 0 } = {}) => {
   const body = [Buffer.from(prefix)];
   const directory = [];
   let offset = body[0].length;
@@ -63,6 +63,8 @@ export const makeZip = (entries, { date = 0x5b9b, count, prefix = '' } = {}) => 
     body.push(local, descriptor);
     offset += local.length + descriptor.length;
   }
+  // Announces an extra field that is not there, in the last entry
+  directory.at(-2)?.writeUInt16LE(lastExtra, 0);
   const index = Buffer.concat(directory);
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);

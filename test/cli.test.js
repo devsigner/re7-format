@@ -23,7 +23,7 @@ describe('re7-validate', () => {
     files['recipes.json'].recipes[0].ingredients.forEach((line) => { line.unit = 'cup'; });
     files['recipes.json'].recipes[0].ingredients.push(...files['recipes.json'].recipes[0].ingredients);
     writeFileSync(file('invalid.re7'), zipOf(files));
-    writeFileSync(file('hostile.re7'), zipOf({ ...loadExample('recipe-share'), 'a\x1b[2K\r✔ valid': 'x', ['b'.repeat(5000)]: 'x' }));
+    writeFileSync(file('hostile.re7'), zipOf({ ...loadExample('recipe-share'), 'a\x1b[2K\r\u202e\x9b✔ valid': 'x', ['b'.repeat(5000)]: 'x' }));
     writeFileSync(file('huge.re7'), '');
     truncateSync(file('huge.re7'), 101 * 1024 * 1024);
   });
@@ -59,8 +59,11 @@ describe('re7-validate', () => {
   it('never sends control characters or endless names of a file to the terminal', () => {
     const { stdout } = run(file('hostile.re7'));
     assert.doesNotMatch(stdout, /[\x00-\x09\x0b-\x1f\x7f-\x9f]/);
-    assert.match(stdout, /a\\u\{1b\}\[2K\\u\{d\}✔ valid/);
+    assert.match(stdout, /a\\u\{1b\}\[2K\\u\{d\}\\u\{202e\}\\u\{9b\}✔ valid/);
     assert.ok(stdout.split('\n').every((line) => line.length <= 401));
+    const json = run('--json', file('hostile.re7')).stdout;
+    assert.doesNotMatch(json, /(?!\n)\p{C}/u);
+    assert.ok(JSON.parse(json)[0].issues.some(({ location }) => location === 'a\x1b[2K\r\u202e\x9b✔ valid'));
   });
 
   it('refuses a file larger than any limit', () => {

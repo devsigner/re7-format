@@ -50,6 +50,30 @@ describe('errors', () => {
     assert.deepEqual(issues.map(({ code }) => code), ['blank-text', 'out-of-range', 'id-not-uuid']);
   });
 
+  it('does not blame the other files for a missing or broken one', async () => {
+    const codes = async (change) => {
+      const files = loadExample('backup');
+      change(files);
+      return (await validate(zipOf(files))).issues.map(({ code }) => code);
+    };
+    assert.deepEqual(await codes((files) => { files['recipes.json'] = '{'; }), ['invalid-json']);
+    assert.deepEqual(await codes((files) => { delete files['recipes.json']; }), ['missing-file']);
+    assert.deepEqual(await codes((files) => { delete files['ingredients.json']; }), ['missing-file']);
+    assert.deepEqual(await codes((files) => { files['recipes.json'].recipes.push(files['recipes.json'].recipes[0]); files['manifest.json'].counts = { recipes: 3, images: 3 }; }), ['duplicate-recipe']);
+  });
+
+  it('survives a small file holding millions of errors', async () => {
+    const files = loadExample('recipe-share');
+    const flood = (item) => `[${`${item},`.repeat(5_000_000)}${item}]`;
+    const nested = JSON.stringify({ recipes: [{ ...files['recipes.json'].recipes[0], tags: ['FLOOD'] }] }).replace('["FLOOD"]', flood(0));
+    for (const recipes of [`{"recipes":${flood(0)}}`, `{"recipes":${flood('{}')}}`, nested]) {
+      const report = await validate(zipOf({ ...files, 'recipes.json': recipes }));
+      assert.equal(report.valid, false);
+      assert.equal(report.truncated, true);
+      assert.ok(report.issues.length < 10_000);
+    }
+  });
+
   it('refuses a content too large in total, and too many images, from the declared sizes', async () => {
     const images = (count, size) =>
       Array.from({ length: count }, (_, n) => [`images/${n}.jpg`, 'x', { method: 0, size }]);

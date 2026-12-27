@@ -2,13 +2,13 @@
 // Each rule reports through `add(severity, code, file, path, params)`.
 
 import { IMAGE_PATH } from './archive.js';
+import { isObject } from './structure.js';
 
 export const FORMAT_VERSION = 3;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CONVERTIBLE_UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'càc', 'càs'];
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 /** Items of a list that are objects, with their index; anything else is reported by the schema. */
@@ -43,6 +43,14 @@ const checkKindVersion = (add, version, file, path, kind) => {
   if (kind === 'drinks' && version < 3) add('warning', 'kind-needs-version-3', file, path, { value: kind });
 };
 
+/** Two names with the same slug are one ingredient on import; an empty slug tells nothing apart. */
+const checkSlugOf = (name, id, idBySlug, warn) => {
+  const slug = slugify(name);
+  if (slug === '') warn('empty-slug', 'name', { value: name });
+  else if (idBySlug.has(slug) && idBySlug.get(slug) !== id) warn('same-slug', 'name', { value: name, slug });
+  else idBySlug.set(slug, id);
+};
+
 const checkIngredients = ({ manifest, ingredients, recipes, userData }, add) => {
   const used = new Set([
     ...objects(recipes?.recipes).flatMap(([, recipe]) => objects(recipe.ingredients).map(([, line]) => line.ingredientId)),
@@ -50,6 +58,7 @@ const checkIngredients = ({ manifest, ingredients, recipes, userData }, add) => 
     ...objects(userData?.cupboard).map(([, item]) => item.ingredientId),
   ]);
   const seen = new Set();
+  const idBySlug = new Map();
   for (const [n, ingredient] of objects(ingredients?.ingredients)) {
     const at = (key) => ['ingredients', n, key];
     const warn = (code, key, params) => add('warning', code, 'ingredients.json', at(key), params);
@@ -57,9 +66,10 @@ const checkIngredients = ({ manifest, ingredients, recipes, userData }, add) => 
     if (isText(ingredient.id)) {
       if (!UUID.test(ingredient.id)) warn('id-not-uuid', 'id', { value: ingredient.id });
       if (seen.has(ingredient.id)) warn('duplicate-ingredient', 'id', { value: ingredient.id });
-      else if (manifest.kind === 'recipes' && !used.has(ingredient.id)) warn('unused-ingredient', 'id', { value: ingredient.id });
+      else if (manifest.kind === 'recipes' && Array.isArray(recipes?.recipes) && !used.has(ingredient.id)) warn('unused-ingredient', 'id', { value: ingredient.id });
       seen.add(ingredient.id);
     }
+    if (isText(ingredient.name) && isText(ingredient.id)) checkSlugOf(ingredient.name, ingredient.id, idBySlug, warn);
     if (isText(ingredient.name) && typeof ingredient.slug === 'string' && ingredient.slug !== slugify(ingredient.name)) {
       warn('slug-mismatch', 'slug', { value: ingredient.slug, expected: slugify(ingredient.name) });
     }
@@ -74,9 +84,26 @@ const checkImage = ({ archive }, add, path, image, referenced) => {
   else if (!archive.images.has(image)) add('error', 'missing-image', 'recipes.json', path, { value: image });
 };
 
-const checkRecipes = (context, add) => {
-  const { recipes, ingredients, looksLikeDate } = context;
-  const catalogue = new Set(objects(ingredients?.ingredients).map(([, ingredient]) => ingredient.id));
+const checkSteps = (add, path, steps) => {
+  if (!Array.isArray(steps)) return;
+  steps.forEach((step, n) => {
+    if (typeof step === 'string' && (step.trim() === '' || /[\r\n]/.test(step))) add('warning', 'step-not-one-line', 'recipes.json', [...path, n]);
+  });
+};
+
+/** Reports an `ingredientId` that the catalogue does not hold. Without a readable catalogue, nothing can be said. */
+const checkInCatalogue = ({ ingredients }, add) => {
+  const list = ingredients?.ingredients;
+  const catalogue = new Set(objects(list).map(([, ingredient]) => ingredient.id));
+  return (file, path, { ingredientId }) => {
+    if (Array.isArray(list) && isText(ingredientId) && !catalogue.has(ingredientId)) {
+      add('warning', 'ingredient-not-in-catalogue', file, [...path, 'ingredientId'], { value: ingredientId });
+    }
+  };
+};
+
+const checkRecipes = (context, add, checkIngredientId) => {
+  const { recipes, looksLikeDate } = context;
   const seen = new Set();
   const referenced = [];
   for (const [n, recipe] of objects(recipes?.recipes)) {
@@ -91,22 +118,19 @@ const checkRecipes = (context, add) => {
     }
     for (const key of ['createdAt', 'updatedAt']) checkDay(add, 'recipes.json', at(key), recipe[key], looksLikeDate);
     checkImage(context, add, at('image'), recipe.image, referenced);
-    for (const [k, line] of objects(recipe.ingredients)) {
-      if (isText(line.ingredientId) && !catalogue.has(line.ingredientId)) {
-        add('warning', 'ingredient-not-in-catalogue', 'recipes.json', at('ingredients', k, 'ingredientId'), { value: line.ingredientId });
-      }
-    }
+    checkSteps(add, at('steps'), recipe.steps);
+    for (const [k, line] of objects(recipe.ingredients)) checkIngredientId('recipes.json', at('ingredients', k), line);
   }
-  return { recipeIds: seen, referenced };
+  return { count: recipes.recipes.length, recipeIds: seen, referenced };
 };
 
 // Declared counts reveal an incomplete archive
-const checkCounts = ({ manifest, archive }, add, { recipeIds, referenced }) => {
+const checkCounts = ({ manifest, archive }, add, { count, referenced }) => {
   const { recipes, images } = isObject(manifest.counts) ? manifest.counts : {};
   const compare = (key, declared, found) => {
     if (Number.isInteger(declared) && declared !== found) add('error', 'count-mismatch', 'manifest.json', ['counts', key], { declared, found });
   };
-  compare('recipes', recipes, recipeIds.size);
+  compare('recipes', recipes, count);
   if (archive) compare('images', images, referenced.length);
 };
 
@@ -126,21 +150,25 @@ const checkItem = ({ manifest, units, kinds }, add, path, item) => {
   checkKindVersion(add, manifest.version, 'userData.json', [...path, 'kind'], item.kind);
 };
 
-const checkUserData = (context, add, { recipeIds }) => {
+const checkUserData = (context, add, checkIngredientId, found) => {
   const { manifest, userData, looksLikeDate } = context;
   if (!isObject(userData)) return;
   for (const [list, dateKey] of [['menu', 'addedAt'], ['favorites', 'addedAt'], ['ratings', 'ratedAt'], ['recipeChecks', null]]) {
     for (const [n, entry] of objects(userData[list])) {
-      if (isText(entry.recipeId) && !recipeIds.has(entry.recipeId)) {
+      if (found && isText(entry.recipeId) && !found.recipeIds.has(entry.recipeId)) {
         add('warning', 'unknown-recipe', 'userData.json', [list, n, 'recipeId'], { value: entry.recipeId });
       }
+      if (list === 'recipeChecks') checkIngredientId('userData.json', [list, n], entry);
       if (!dateKey) continue;
       if (entry[dateKey] === undefined || entry[dateKey] === null) add('warning', 'missing-date', 'userData.json', [list, n, dateKey]);
       checkDay(add, 'userData.json', [list, n, dateKey], entry[dateKey], looksLikeDate);
     }
   }
   for (const list of ['manualItems', 'cupboard']) {
-    for (const [n, item] of objects(userData[list])) checkItem(context, add, [list, n], item);
+    for (const [n, item] of objects(userData[list])) {
+      checkItem(context, add, [list, n], item);
+      checkIngredientId('userData.json', [list, n], item);
+    }
   }
   for (const [n, { lineKey }] of objects(userData.shoppingAdjustments)) {
     const separator = typeof lineKey === 'string' ? lineKey.lastIndexOf(':') : -1;
@@ -151,15 +179,19 @@ const checkUserData = (context, add, { recipeIds }) => {
 };
 
 export const checkRules = (context, add) => {
-  const { manifest, userData, archive } = context;
+  const { manifest, recipes, userData, archive } = context;
+  const checkIngredientId = checkInCatalogue(context, add);
   checkManifest(context, add);
   checkIngredients(context, add);
-  const found = checkRecipes(context, add);
-  checkCounts(context, add, found);
-  checkOrphanImages(context, add, found);
+  // Without a readable list of recipes, comparing it with the rest would only add false problems
+  const found = Array.isArray(recipes?.recipes) ? checkRecipes(context, add, checkIngredientId) : null;
+  if (found) {
+    checkCounts(context, add, found);
+    checkOrphanImages(context, add, found);
+  }
   // In an archive the file itself is forbidden in a share, whatever it holds
   const hasUserData = archive ? archive.hasUserData : userData !== undefined && userData !== null;
   if (manifest.kind === 'recipes' && hasUserData) add('error', 'user-data-in-share', 'userData.json', []);
   if (manifest.kind === 'backup' && !hasUserData) add('warning', 'backup-without-user-data', 'manifest.json', ['kind']);
-  checkUserData(context, add, found);
+  checkUserData(context, add, checkIngredientId, found);
 };

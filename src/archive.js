@@ -13,6 +13,7 @@ export const LIMITS = {
 };
 
 export const JSON_FILES = ['manifest.json', 'ingredients.json', 'recipes.json', 'userData.json'];
+// Whatever the case, like Re7: « Images/a.jpg » is read, so it is checked too. The schema of `image` is stricter.
 export const IMAGE_PATH = /^images\/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i;
 
 const LOCAL_HEADER = 0x04034b50;
@@ -32,6 +33,16 @@ export class ArchiveError extends Error {
     this.params = params;
   }
 }
+
+/** Report on a file refused from its size alone, without reading it. */
+export const tooLargeReport = (limit) => ({
+  valid: false,
+  summary: null,
+  truncated: false,
+  issues: [{ severity: 'error', code: 'archive-too-large', location: '', params: { limit } }],
+});
+
+export const isKnownMethod = ({ method }) => method === STORED || method === DEFLATED;
 
 export const isZip = (bytes) =>
   bytes.length > 3 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
@@ -89,6 +100,7 @@ export const listEntries = (bytes) => {
     if ([entry.compressedSize, entry.size, entry.offset].includes(ZIP64_VALUE)) throw new ArchiveError('zip64');
     entries.push(entry);
     at = nameEnd + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    if (at > end) throw new ArchiveError('zip-damaged');
   }
   return entries;
 };
