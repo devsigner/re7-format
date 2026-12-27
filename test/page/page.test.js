@@ -149,6 +149,25 @@ for (const browserType of [chromium, webkit]) {
       }
     }));
 
+    it('says so when the validator cannot be loaded', async () => {
+      const context = await browser.newContext({ locale: 'en-US' });
+      const page = await context.newPage();
+      page.setDefaultTimeout(TIMEOUT);
+      await page.route('**/worker.js', (route) => route.abort());
+      await page.goto(site.url);
+      // A slow disk: the failure of the worker arrives first
+      await page.evaluate(() => {
+        const read = Blob.prototype.arrayBuffer;
+        Blob.prototype.arrayBuffer = async function () {
+          await new Promise((resolve) => { setTimeout(resolve, 300); });
+          return read.call(this);
+        };
+      });
+      await choose(page, zipOf(loadExample('recipe-share')));
+      await outcome(page, 'failed');
+      await context.close();
+    });
+
     it('reads without JavaScript', async () => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();

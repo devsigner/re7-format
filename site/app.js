@@ -1,4 +1,4 @@
-import { LIMITS, isZip } from '../src/archive.js';
+import { LIMITS, isZip, tooLargeReport } from '../src/archive.js';
 import { groupIssues, messageOf } from '../src/messages.js';
 import { PAGE_FR, REPORT } from './texts.js';
 
@@ -116,6 +116,7 @@ const showResult = () => {
     ...(report
       ? [
           ...(report.summary ? [summaryList(report.summary)] : []),
+          ...(report.truncated ? [element('p', { text: texts.truncated })] : []),
           ...issueSection('error', texts.errors, '', report.issues),
           ...issueSection('warning', texts.warnings, report.valid ? texts.warningsHint : '', report.issues),
         ]
@@ -133,12 +134,6 @@ const show = (result) => {
 let worker = null;
 let requests = 0;
 
-const tooLarge = (limit) => ({
-  valid: false,
-  summary: null,
-  issues: [{ severity: 'error', code: 'archive-too-large', location: '', params: { limit } }],
-});
-
 /** Checks a Blob. A new file stops the check in progress. */
 const check = async (name, file) => {
   requests += 1;
@@ -150,16 +145,17 @@ const check = async (name, file) => {
     current.terminate();
     if (worker === current) show({ name, ...result });
   };
+  // Before any wait: a worker that cannot be loaded says so only once
+  current.addEventListener('message', ({ data }) => finish(data.failed ? { state: 'failed' } : { report: data.report }));
+  current.addEventListener('error', () => finish({ state: 'failed' }));
   try {
     // The size is checked before the file is read in memory
     const start = new Uint8Array(await file.slice(0, 4).arrayBuffer());
     const limit = isZip(start) ? LIMITS.archiveBytes : LIMITS.jsonVariantBytes;
-    if (file.size > limit) return finish({ report: tooLarge(limit) });
+    if (file.size > limit) return finish({ report: tooLargeReport(limit) });
   } catch {
     return finish({ state: 'failed' });
   }
-  current.addEventListener('message', ({ data }) => finish(data.failed ? { state: 'failed' } : { report: data.report }));
-  current.addEventListener('error', () => finish({ state: 'failed' }));
   current.postMessage(file);
 };
 
