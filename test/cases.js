@@ -103,6 +103,8 @@ export const ERRORS = [
   ['cumulable as a string', 'wrong-type', `${I}/cumulable`, ingredient((i) => void (i.cumulable = 'yes'))],
   ['unknown allergen', 'unknown-value', `${I}/allergens/0`, ingredient((i) => void (i.allergens = ['celery']))],
   // Recipes
+  ['slug that is not a string', 'wrong-type', `${I}/slug`, ingredient((i) => void (i.slug = 12))],
+  ['search terms as a list', 'wrong-type', `${I}/searchTerms`, ingredient((i) => void (i.searchTerms = ['froment']))],
   ['bare list of recipes', 'wrong-type', 'recipes.json', share((files) => void (files['recipes.json'] = []))],
   ['no list of recipes', 'missing-field', 'recipes.json', share((files) => void (files['recipes.json'] = {}))],
   ['recipe that is not an object', 'wrong-type', R, share((files) => void (files['recipes.json'].recipes[0] = null))],
@@ -112,6 +114,7 @@ export const ERRORS = [
   ['author without tag', 'missing-field', `${R}/author`, recipe((r) => void delete r.author.tag)],
   ['author as a string', 'wrong-type', `${R}/author`, recipe((r) => void (r.author = 'Camille'))],
   ['no servings', 'out-of-range', `${R}/servings`, recipe((r) => void (r.servings = 0))],
+  ['kind of servings that is not a string', 'wrong-type', `${R}/servingsKind`, recipe((r) => void (r.servingsKind = 4))],
   ['decimal preparation time', 'wrong-type', `${R}/prepTimeInMinutes`, recipe((r) => void (r.prepTimeInMinutes = 12.5))],
   ['negative cooking time', 'out-of-range', `${R}/cookTimeInMinutes`, recipe((r) => void (r.cookTimeInMinutes = -5))],
   ['too many servings', 'out-of-range', `${R}/servings`, recipe((r) => void (r.servings = 1001))],

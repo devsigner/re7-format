@@ -1,6 +1,6 @@
 {
   "name": "re7-format",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Specification, examples and validator for the .re7 recipe exchange format",
   "private": true,
   "type": "module",

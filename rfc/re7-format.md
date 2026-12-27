@@ -681,7 +681,8 @@ Re7 accepts some files that break a rule of this document. Producers MUST NOT re
 | Date form ([1.4](#14-dates)) | Accepts whatever the JavaScript engine of the device can parse, which varies. |
 | Unique names, safe paths, ZIP64, sizes and CRC-32 ([2.1](#21-zip-rules)) | Keeps one of the duplicates, ignores unsafe paths, reads ZIP64, checks neither CRC-32 nor every declared size. |
 | UTF-8 ([2.2](#22-json-files)) | Replaces invalid bytes. |
-| Type of `counts`, `slug`, `searchTerms`, `servingsKind` | Not checked. |
+| Type of `counts` | Ignores `counts` when it is not an object. |
+| Type of `slug`, `searchTerms` and `servingsKind` in a backup | Ignores a value that is not a string. In a share, it refuses the file. |
 | Units of version 4 in an older file ([12](#12-versions)) | Accepts them. |
 | Whole minutes ([5.6](#56-times)) | Rounds a decimal time, and reads a negative one, or one that is not a number, as unknown. |
 | Dates, `kind`, `ingredientId` and `hiddenBaseAmount` in `userData.json` | Not checked. |

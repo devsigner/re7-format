@@ -24,6 +24,10 @@ Two things have versions here: the **format**, written in the `version` field of
 
 ## Repository
 
+### 1.1.1 (2026-12-27)
+
+- Specification, appendix A: Re7 now refuses a share whose `slug`, `searchTerms` or `servingsKind` is not a string, and ignores such a value in a backup. The format version does not change.
+
 ### 1.1.0 (2026-12-27)
 
 - Specification, schemas, validator and examples of version 4 of the format.
