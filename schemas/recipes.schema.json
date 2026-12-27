@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devsigner.github.io/re7-format/schemas/recipes.schema.json",
+  "title": "recipes.json",
+  "type": "object",
+  "required": [
+    "recipes"
+  ],
+  "properties": {
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "author",
+          "servings",
+          "course",
+          "ingredients",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "name",
+              "tag"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "tag": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            }
+          },
+          "week": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 53
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "servingsKind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "course": {
+            "$ref": "common.schema.json#/$defs/course"
+          },
+          "prepTimeInMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cookTimeInMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "image": {
+            "description": "Path in the archive, or { \"url\": … } for a remote image.",
+            "type": [
+              "string",
+              "object",
+              "null"
+            ],
+            "pattern": "^images/[A-Za-z0-9._-]+\\.([jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP])$",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              }
+            }
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ingredientId",
+                "name",
+                "title",
+                "amount",
+                "unit",
+                "position"
+              ],
+              "properties": {
+                "ingredientId": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "name": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "$ref": "common.schema.json#/$defs/unit"
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            }
+          },
+          "averageRating": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "createdAt": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "updatedAt": {
+            "$ref": "common.schema.json#/$defs/date"
+          }
+        }
+      }
+    }
+  }
+}

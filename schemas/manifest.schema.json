@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devsigner.github.io/re7-format/schemas/manifest.schema.json",
+  "title": "manifest.json",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "kind",
+    "exportedAt"
+  ],
+  "properties": {
+    "format": {
+      "const": "re7"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "recipes",
+        "backup"
+      ]
+    },
+    "exportedAt": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "sharedBy": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "appVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "recipes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "images": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devsigner.github.io/re7-format/schemas/user-data.schema.json",
+  "title": "userData.json",
+  "type": "object",
+  "properties": {
+    "menu": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "recipeId",
+          "counter"
+        ],
+        "properties": {
+          "recipeId": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "counter": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "addedAt": {
+            "$ref": "common.schema.json#/$defs/optionalDate"
+          }
+        }
+      }
+    },
+    "favorites": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "recipeId"
+        ],
+        "properties": {
+          "recipeId": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "addedAt": {
+            "$ref": "common.schema.json#/$defs/optionalDate"
+          }
+        }
+      }
+    },
+    "ratings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "recipeId",
+          "rating"
+        ],
+        "properties": {
+          "recipeId": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "ratedAt": {
+            "$ref": "common.schema.json#/$defs/optionalDate"
+          }
+        }
+      }
+    },
+    "recipeChecks": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "recipeId",
+          "ingredientId"
+        ],
+        "properties": {
+          "recipeId": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "ingredientId": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "manualItems": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "name": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "ingredientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shoppingAdjustments": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "lineKey",
+          "delta",
+          "hidden"
+        ],
+        "properties": {
+          "lineKey": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "delta": {
+            "type": "number"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "hiddenBaseAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "cupboard": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "amount",
+          "unit"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "ingredientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hiddenAuthors": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "common.schema.json#/$defs/text"
+      }
+    }
+  }
+}
