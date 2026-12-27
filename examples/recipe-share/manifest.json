@@ -1,0 +1,15 @@
+{
+  "format": "re7",
+  "version": 3,
+  "kind": "recipes",
+  "exportedAt": "2026-12-27T10:00:00Z",
+  "sharedBy": {
+    "name": "Camille",
+    "app": "Example",
+    "appVersion": "1.0.0"
+  },
+  "counts": {
+    "recipes": 1,
+    "images": 1
+  }
+}

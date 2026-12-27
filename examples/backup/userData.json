@@ -1,0 +1,71 @@
+{
+  "menu": [
+    {
+      "recipeId": "0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a10",
+      "counter": 2,
+      "addedAt": "2026-12-26T18:00:00Z"
+    }
+  ],
+  "favorites": [
+    {
+      "recipeId": "0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a11",
+      "addedAt": "2026-07-04T08:00:00Z"
+    }
+  ],
+  "ratings": [
+    {
+      "recipeId": "0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a10",
+      "rating": 4,
+      "ratedAt": "2026-02-08T20:00:00Z"
+    }
+  ],
+  "recipeChecks": [
+    {
+      "recipeId": "0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a10",
+      "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c01"
+    }
+  ],
+  "manualItems": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90a01",
+      "name": "Café",
+      "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c09",
+      "kind": "drinks",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90a02",
+      "name": "Papier cuisson",
+      "ingredientId": null,
+      "kind": "droguery",
+      "amount": 1,
+      "unit": "piece"
+    }
+  ],
+  "shoppingAdjustments": [
+    {
+      "lineKey": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c01:mass",
+      "delta": 500,
+      "hidden": false
+    },
+    {
+      "lineKey": "free:papier cuisson:piece",
+      "delta": 0,
+      "hidden": true,
+      "hiddenBaseAmount": 1
+    }
+  ],
+  "cupboard": [
+    {
+      "name": "Sucre",
+      "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c04",
+      "kind": "grocery",
+      "amount": 1,
+      "unit": "càs"
+    }
+  ],
+  "hiddenAuthors": [
+    "@sacha"
+  ]
+}

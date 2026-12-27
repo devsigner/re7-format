@@ -1,0 +1,137 @@
+{
+  "format": "re7",
+  "version": 3,
+  "kind": "recipes",
+  "exportedAt": "2026-12-27T10:00:00Z",
+  "sharedBy": {
+    "name": "Camille",
+    "app": "Example",
+    "appVersion": "1.0.0"
+  },
+  "counts": {
+    "recipes": 1,
+    "images": 0
+  },
+  "ingredients": [
+    {
+      "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c01",
+      "name": "Farine de blé",
+      "slug": "farine-de-ble",
+      "kind": "grocery",
+      "cumulable": true,
+      "allergens": [
+        "gluten"
+      ],
+      "searchTerms": "farine, farine blanche"
+    },
+    {
+      "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c02",
+      "name": "Œufs",
+      "slug": "ufs",
+      "kind": "dairy_products",
+      "cumulable": true,
+      "allergens": [
+        "eggs"
+      ],
+      "searchTerms": "oeuf, oeufs"
+    },
+    {
+      "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c03",
+      "name": "Lait",
+      "slug": "lait",
+      "kind": "dairy_products",
+      "cumulable": true,
+      "allergens": [
+        "cows_milk"
+      ]
+    },
+    {
+      "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c04",
+      "name": "Sucre",
+      "slug": "sucre",
+      "kind": "grocery",
+      "cumulable": true,
+      "allergens": []
+    },
+    {
+      "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c05",
+      "name": "Sel",
+      "slug": "sel",
+      "kind": "grocery",
+      "cumulable": false,
+      "allergens": []
+    }
+  ],
+  "recipes": [
+    {
+      "id": "0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a10",
+      "title": "Crêpes",
+      "author": {
+        "name": "Camille",
+        "tag": "@camille"
+      },
+      "week": 6,
+      "servings": 4,
+      "servingsKind": "personnes",
+      "course": "dessert",
+      "prepTimeInMinutes": 10,
+      "cookTimeInMinutes": 20,
+      "tags": [
+        "facile",
+        "goûter"
+      ],
+      "steps": [
+        "## La pâte",
+        "Mélanger la farine, le sucre et le sel, puis ajouter les œufs.",
+        "Verser le lait **petit à petit** en fouettant.",
+        "## La cuisson",
+        "Cuire chaque crêpe une minute de chaque côté dans une poêle *bien chaude*."
+      ],
+      "ingredients": [
+        {
+          "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c01",
+          "name": "Farine de blé",
+          "title": "250 g de farine de blé",
+          "amount": 250,
+          "unit": "g",
+          "position": 0
+        },
+        {
+          "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c02",
+          "name": "Œufs",
+          "title": "4 œufs",
+          "amount": 4,
+          "unit": "piece",
+          "position": 1
+        },
+        {
+          "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c03",
+          "name": "Lait",
+          "title": "50 cl de lait",
+          "amount": 50,
+          "unit": "cl",
+          "position": 2
+        },
+        {
+          "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c04",
+          "name": "Sucre",
+          "title": "2 càs de sucre",
+          "amount": 2,
+          "unit": "càs",
+          "position": 3
+        },
+        {
+          "ingredientId": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c05",
+          "name": "Sel",
+          "title": "1 pincée de sel",
+          "amount": 1,
+          "unit": "piece",
+          "position": 4
+        }
+      ],
+      "averageRating": 5,
+      "createdAt": "2026-02-06T09:00:00Z",
+      "updatedAt": "2026-02-07T18:30:00Z"
+    }
+  ]
+}

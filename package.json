@@ -1,0 +1,35 @@
+{
+  "name": "re7-format",
+  "version": "1.0.0",
+  "description": "Specification, examples and validator for the .re7 recipe exchange format",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Cedric Darricau",
+  "homepage": "https://devsigner.github.io/re7-format/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devsigner/re7-format.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "re7-validate": "bin/re7-validate.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:page": "node scripts/build-site.js && node --test \"test/page/*.test.js\"",
+    "examples": "TZ=UTC node scripts/build-examples.js",
+    "build": "node scripts/build-site.js",
+    "dev": "node scripts/build-site.js --serve"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "yazl": "^3.3.1"
+  }
+}
