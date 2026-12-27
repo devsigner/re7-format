@@ -100,8 +100,9 @@ crepes.re7
 - The archive MUST NOT be encrypted, split into several parts, or need the ZIP64 extension to be read.
 - The sizes and the CRC-32 of the central directory MUST be correct. A producer writing in streaming MAY leave them out of the local headers.
 - Files MUST be at the root of the archive, as shown above, and not inside a parent folder.
-- Names are case-sensitive, and MUST be unique.
-- A name MUST NOT be absolute, hold a backslash, or hold a `..` segment.
+- Names are case-sensitive, and MUST be unique. Those of the format only use ASCII characters; any other name SHOULD be in UTF-8.
+- A name MUST NOT be absolute (`/…`, `C:/…`), hold a backslash or a NUL character, or hold a `..` segment.
+- Consumers MUST ignore folder entries, whose name ends with `/`. Producers need not write any.
 - The order of the entries has no meaning.
 - Consumers MUST ignore files they do not know, without decompressing them. Producers SHOULD NOT add any.
 
@@ -343,9 +344,9 @@ The shopping list itself is not stored: it is computed from the menu and from th
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `lineKey` | text | yes | Which line of the shopping list changes. See [10.3](#103-line-key). |
-| `delta` | number | yes | Added to the computed quantity, in the base unit of the family. It MAY be negative. |
+| `delta` | number | yes | Added to the computed quantity, in the unit given in [10.3](#103-line-key). It MAY be negative. |
 | `hidden` | boolean | yes | Whether the owner removed the line. |
-| `hiddenBaseAmount` | number | no | Computed quantity when the line was removed, in the base unit. The line comes back when the computed quantity exceeds it. |
+| `hiddenBaseAmount` | number | no | Computed quantity when the line was removed, in the same unit as `delta`. The line comes back when the computed quantity exceeds it. When absent, the line stays hidden whatever the quantity: producers SHOULD write it when `hidden` is `true`. |
 
 ### 6.4 Example
 
@@ -470,7 +471,9 @@ A slug is used to recognize the same ingredient under two identifiers. From a na
 | `Bœuf haché` | `b-uf-hache` |
 | `Œufs` | `ufs` |
 
-Step 1 does not split `œ` or `æ`, which are letters and not accented characters. The result looks odd, but it MUST NOT be "repaired" to `boeuf-hache`: the ingredient would no longer be recognized.
+Step 1 does not split `œ` or `æ`, which are letters and not accented characters. The result looks odd, but it SHOULD NOT be "repaired" to `boeuf-hache`: the ingredient would no longer be recognized.
+
+Two names with the same slug, such as `Crème fraîche` and `Creme fraiche`, stand for the same ingredient. A name without any letter from `a` to `z` or digit, such as `寿司`, has an empty slug: all such names look the same, so producers SHOULD avoid them.
 
 ### 10.2 Author tag
 
@@ -491,6 +494,8 @@ The shopping list has one line per ingredient and unit family, so that 500 g and
 Families are those of [8.1](#81-units). The normalized name has no combining marks (step 1 of the slug), no spaces at both ends, single spaces inside, and is in lower case.
 
 `delta` and `hiddenBaseAmount` are in the base unit of the family: gram for `mass`, millilitre for `volume`, teaspoon for `spoon`, the unit itself otherwise. Adding 500 g of flour is `"delta": 500`, and adding 1 kg is `"delta": 1000`.
+
+The line of an ingredient whose `cumulable` is `false` has no family. Its two values are in the unit of the line, which is the unit of its first ingredient line, without any conversion: 2 `càs` of oil count for 2, not 6. The quantity shown never exceeds 1.
 
 ## 11. JSON variant
 
@@ -565,7 +570,7 @@ This section describes how Re7 imports a file, so that producers know what to ex
 
 1. **Validation.** An invalid file is refused as a whole, and nothing is written.
 2. **Preview.** The user sees who the file comes from and what it will change, then confirms.
-3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. An ingredient the user has renamed or replaced is still recognized.
+3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. Two ingredients of the file whose names have the same slug may therefore become one. An ingredient the user has renamed or replaced is still recognized.
 4. **Recipes.** An unknown `id` is added. A known `id` is replaced only if `updatedAt` is more recent than the local one, unless the user asks to replace everything. When the new version has no `image`, the local picture is kept.
 5. **Personal data.** Those of a backup replace the data of the device.
 6. Everything is written, or nothing.
@@ -618,10 +623,11 @@ Images may carry metadata, such as the place where a photo was taken. Producers 
 
    ```sh
    cd my-recipe
+   rm -f ../my-recipe.re7
    zip -X ../my-recipe.re7 manifest.json ingredients.json recipes.json images/*
    ```
 
-   `-X` leaves out system attributes that have no use here.
+   `rm` matters: `zip` adds to an existing archive, which would keep a picture you have removed. `-X` leaves out system attributes that have no use here. Without a picture, leave out `images/*`.
 7. Check the result on the [web page](https://devsigner.github.io/re7-format/), or with the [command line](../README.md#validate-a-file) of this repository:
 
    ```sh
