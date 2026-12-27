@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="The .re7 format carries cooking recipes, with their ingredients and pictures, from one application to another. Specification, example and validator.">
+  <title>.re7, the recipe exchange format</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <img class="logo" src="logo.svg" alt="" width="96" height="112">
+      <div class="name">
+        <h1>.re7</h1>
+        <p data-text="tagline">The recipe exchange format</p>
+        <p class="version"><span data-text="version">Version</span> {{version}}</p>
+      </div>
+      <div class="languages" role="group" aria-label="Language / Langue" hidden>
+        <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-language="fr" lang="fr" aria-label="Français">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="about">
+      <h2 id="about" data-text="aboutTitle">One file, whole recipes</h2>
+      <p data-text="about">A <code>.re7</code> file carries cooking recipes, with their ingredients and pictures, from one application to another. It is a plain zip archive: a few JSON files and an <code>images/</code> folder.</p>
+      <dl class="uses">
+        <div>
+          <dt data-text="shareTitle">Share</dt>
+          <dd data-text="share">One or several recipes to give to someone. Never any personal data.</dd>
+        </div>
+        <div>
+          <dt data-text="backupTitle">Backup</dt>
+          <dd data-text="backup">A whole library, with the menu, favourites, ratings and shopping list of its owner.</dd>
+        </div>
+      </dl>
+      <p class="links">
+        <a class="main-link" href="https://github.com/devsigner/re7-format/blob/main/rfc/re7-format.md" data-text="specification">Read the specification</a>
+        <a href="https://github.com/devsigner/re7-format" data-text="repository">Repository</a>
+        <a href="https://github.com/devsigner/re7-format/blob/main/CHANGELOG.md" data-text="changelog">Changelog</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="example">
+      <h2 id="example" data-text="exampleTitle">A short example</h2>
+      <p data-text="example">One recipe, shared with its picture:</p>
+      <div class="example">
+        <figure class="tree">
+          <figcaption>recipe-share.re7</figcaption>
+          <pre tabindex="0"><code>{{tree}}</code></pre>
+        </figure>
+        <figure>
+          <figcaption>manifest.json</figcaption>
+          <pre tabindex="0"><code>{{manifest}}</code></pre>
+        </figure>
+        <figure class="wide">
+          <figcaption>recipes.json <span data-text="excerpt">(excerpt)</span></figcaption>
+          <pre tabindex="0"><code>{{recipes}}</code></pre>
+        </figure>
+      </div>
+      <p><a href="recipe-share.re7" download data-text="download">Download this example</a></p>
+    </section>
+
+    <section aria-labelledby="validate">
+      <h2 id="validate" data-text="validateTitle">Validate a file</h2>
+      <p data-text="privacy">The check runs in your browser. Your file is not sent anywhere.</p>
+      <noscript><p class="notice">The validator needs JavaScript. / Le validateur a besoin de JavaScript.</p></noscript>
+      <p class="notice" id="unsupported" data-text="unsupported" hidden>This browser is too old for the validator. Update it, or use the command line.</p>
+      <form id="form" hidden>
+        <label class="drop" id="drop">
+          <input type="file" id="file">
+          <span class="drop-title" data-text="choose">Choose a file, or drop it here</span>
+          <span class="drop-hint" data-text="accepted">A <code>.re7</code> archive (100 MB at most) or its <code>.json</code> variant (30 MB)</span>
+        </label>
+        <button type="button" id="sample" data-text="sample">Try with the example</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="report"></div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>© 2026 Cedric Darricau</p>
+    <p>
+      <span data-text="codeLicense">Code, schemas and examples:</span> <a href="https://github.com/devsigner/re7-format/blob/main/LICENSE">MIT</a>.
+      <span data-text="textLicense">Specification, texts and logo:</span> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      <a href="third-party.txt" data-text="thirdParty">Third-party notices</a>.
+    </p>
+  </footer>
+</body>
+</html>

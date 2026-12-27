@@ -1,0 +1,31 @@
+# Changelog
+
+Two things have versions here: the **format**, written in the `version` field of every `.re7` file, and this **repository** (specification text, schemas, examples, validator, web page).
+
+## Format
+
+[Section 12 of the specification](rfc/re7-format.md#12-versions) is the reference. In short:
+
+### Version 3
+
+- New ingredient kind `drinks`.
+
+### Version 2
+
+- `userData.json`: adjustments of the shopping list are kept per unit family (`…:mass` instead of `…:g` and `…:kg`), in the base unit of the family.
+
+### Version 1
+
+- First version: zip archive, `manifest.json`, `ingredients.json`, `recipes.json`, `userData.json`, `images/`, and the JSON variant.
+
+## Repository
+
+### 1.0.0 (2026-12-27)
+
+First publication.
+
+- Specification of versions 1 to 3 of the format.
+- JSON Schemas of each file.
+- Examples: a share, a backup and the JSON variant.
+- `re7-validate`, a command line validator.
+- [Web page](https://devsigner.github.io/re7-format/) in English and French, with a validator that runs in the browser.
