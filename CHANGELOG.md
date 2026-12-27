@@ -24,6 +24,11 @@ Two things have versions here: the **format**, written in the `version` field of
 
 ## Repository
 
+### 1.1.2 (2026-12-27)
+
+- Specification, conversion from version 1: a removed line whose `hiddenBaseAmount` is absent or `null` stays removed, also when merged with another.
+- Specification, import: the keys of `shoppingAdjustments` follow the ingredient the import ends up with. The format version does not change.
+
 ### 1.1.1 (2026-12-27)
 
 - Specification, appendix A: Re7 now refuses a share whose `slug`, `searchTerms` or `servingsKind` is not a string, and ignores such a value in a backup. The format version does not change.

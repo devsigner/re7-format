@@ -596,7 +596,7 @@ Every change of the format increments `version`, even the addition of a field or
 
 1. replace the unit with its family: `…:kg` becomes `…:mass`;
 2. convert `delta` and `hiddenBaseAmount` to the base unit;
-3. merge the adjustments that now share the same key: add their `delta`; the line is hidden only if all were, and in that case add their `hiddenBaseAmount`.
+3. merge the adjustments that now share the same key: add their `delta`; the line is hidden only if all were, and in that case add their `hiddenBaseAmount`. If one of them has no `hiddenBaseAmount`, or `null`, write no `hiddenBaseAmount` in the merged adjustment: reading it as 0 would bring the removed line back.
 
 Some files of version 1 use the kind `drinks`. Consumers SHOULD accept it.
 
@@ -608,7 +608,7 @@ This section describes how Re7 imports a file, so that producers know what to ex
 
 1. **Validation.** An invalid file is refused as a whole, and nothing is written.
 2. **Preview.** The user sees who the file comes from and what it will change, then confirms.
-3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. Two ingredients of the file whose names have the same slug may therefore become one. An ingredient the user has renamed or replaced is still recognized.
+3. **Ingredients.** Each one is looked up by `id`, then by the slug of its `name`. Otherwise it is created. Two ingredients of the file whose names have the same slug may therefore become one. An ingredient the user has renamed or replaced is still recognized. The keys of `shoppingAdjustments` follow the ingredient this step ends up with, in the form its `cumulable` calls for ([10.3](#103-line-key)). An adjustment without a family is dropped when the `cumulable` of that ingredient is `true`. One with a family is dropped when it is `false`, unless `hidden` is `true`: its `delta` is not in the unit of that line. Adjustments that now share a key are merged as in [12](#12-versions).
 4. **Recipes.** An unknown `id` is added. A known `id` is replaced only if `updatedAt` is more recent than the local one, unless the user asks to replace everything. When the new version has no `image`, the local picture is kept.
 5. **Personal data.** Those of a backup replace the data of the device.
 6. Everything is written, or nothing.
