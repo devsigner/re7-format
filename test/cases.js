@@ -112,6 +112,8 @@ export const ERRORS = [
   ['author without tag', 'missing-field', `${R}/author`, recipe((r) => void delete r.author.tag)],
   ['author as a string', 'wrong-type', `${R}/author`, recipe((r) => void (r.author = 'Camille'))],
   ['no servings', 'out-of-range', `${R}/servings`, recipe((r) => void (r.servings = 0))],
+  ['decimal preparation time', 'wrong-type', `${R}/prepTimeInMinutes`, recipe((r) => void (r.prepTimeInMinutes = 12.5))],
+  ['negative cooking time', 'out-of-range', `${R}/cookTimeInMinutes`, recipe((r) => void (r.cookTimeInMinutes = -5))],
   ['too many servings', 'out-of-range', `${R}/servings`, recipe((r) => void (r.servings = 1001))],
   ['unknown course', 'unknown-value', `${R}/course`, recipe((r) => void (r.course = 'starter'))],
   ['week 54', 'out-of-range', `${R}/week`, recipe((r) => void (r.week = 54))],

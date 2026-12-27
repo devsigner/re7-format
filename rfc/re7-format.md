@@ -212,8 +212,8 @@ The root is an object with one field, `recipes`. It is not a bare list.
 | `servings` | integer, 1 to 1000 | yes | | Number of servings. |
 | `servingsKind` | string | no | none | What `servings` counts: `personnes`, `crêpes`. |
 | `course` | [course](#82-courses) | yes | | Type of dish. |
-| `prepTimeInMinutes` | integer ≥ 0 | no | unknown | Preparation time. |
-| `cookTimeInMinutes` | integer ≥ 0 | no | unknown | Cooking time. |
+| `prepTimeInMinutes` | integer ≥ 0 | no | unknown | Preparation time, in whole minutes. See [5.6](#56-times). |
+| `cookTimeInMinutes` | integer ≥ 0 | no | unknown | Cooking time, in whole minutes. See [5.6](#56-times). |
 | `tags` | list of strings | no | empty | Free labels. |
 | `steps` | list of strings | no | empty | Instructions. See [5.4](#54-steps). |
 | `image` | string or object | no | no image | Picture. See [5.5](#55-image). |
@@ -257,7 +257,13 @@ Each line is a paragraph of its own, except consecutive lines of a list, a quote
 - **a path in the archive**: `"images/0d6a5c1e-3f0b-4b7e-8a55-6c1d2e9f4a10.jpg"`. The file MUST be in the archive. See [7](#7-images);
 - **a remote address**: `{ "url": "https://example.com/crepes.jpg" }`. The address MUST start with `http://` or `https://`, and SHOULD use `https://`. The consumer MAY download it, and imports the recipe without a picture when it cannot.
 
-### 5.6 Example
+### 5.6 Times
+
+`prepTimeInMinutes` and `cookTimeInMinutes` are whole numbers of minutes. A producer that holds a decimal time MUST round it to the nearest minute, halves up: 12.5 becomes 13. An unknown time is absent or `null`, not `0`.
+
+A consumer that accepts a decimal time anyway SHOULD round it the same way, and MUST NOT write it back as it is.
+
+### 5.7 Example
 
 <!-- example: recipes -->
 ```json
@@ -643,5 +649,6 @@ Re7 accepts some files that break a rule of this document. Producers MUST NOT re
 | Date form ([1.4](#14-dates)) | Accepts whatever the JavaScript engine of the device can parse, which varies. |
 | Unique names, safe paths, ZIP64, sizes and CRC-32 ([2.1](#21-zip-rules)) | Keeps one of the duplicates, ignores unsafe paths, reads ZIP64, checks neither CRC-32 nor every declared size. |
 | UTF-8 ([2.2](#22-json-files)) | Replaces invalid bytes. |
-| Type of `counts`, `slug`, `searchTerms`, `servingsKind`, `prepTimeInMinutes`, `cookTimeInMinutes` | Not checked. |
+| Type of `counts`, `slug`, `searchTerms`, `servingsKind` | Not checked. |
+| Whole minutes ([5.6](#56-times)) | Rounds a decimal time, and reads a negative one, or one that is not a number, as unknown. |
 | Dates, `kind`, `ingredientId` and `hiddenBaseAmount` in `userData.json` | Not checked. |

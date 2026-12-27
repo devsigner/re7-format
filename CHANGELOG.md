@@ -20,6 +20,10 @@ Two things have versions here: the **format**, written in the `version` field of
 
 ## Repository
 
+### 1.0.1 (2026-12-27)
+
+- Specification: preparation and cooking times were already whole minutes; it now says how to round a decimal one (12.5 becomes 13). The format version does not change.
+
 ### 1.0.0 (2026-12-27)
 
 First publication.
