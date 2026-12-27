@@ -4,10 +4,15 @@
 import { IMAGE_PATH } from './archive.js';
 import { isObject } from './structure.js';
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CONVERTIBLE_UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'càc', 'càs'];
+const CONVERTIBLE_UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'càc', 'càs', 'cm', 'mm'];
+
+const UNITS_SINCE_VERSION_4 = [
+  'cm', 'mm', 'pincée', 'louche', 'verre', 'tasse', 'goutte', 'filet', 'noix', 'gousse', 'tranche',
+  'feuille', 'brin', 'branche', 'botte', 'bouquet', 'sachet', 'boîte', 'pot', 'paquet',
+];
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
@@ -41,6 +46,10 @@ const checkManifest = ({ manifest, looksLikeDate }, add) => {
 
 const checkKindVersion = (add, version, file, path, kind) => {
   if (kind === 'drinks' && version < 3) add('warning', 'kind-needs-version-3', file, path, { value: kind });
+};
+
+const checkUnitVersion = (add, version, file, path, unit) => {
+  if (version < 4 && UNITS_SINCE_VERSION_4.includes(unit)) add('warning', 'unit-needs-version-4', file, path, { value: unit });
 };
 
 /** Two names with the same slug are one ingredient on import; an empty slug tells nothing apart. */
@@ -103,7 +112,7 @@ const checkInCatalogue = ({ ingredients }, add) => {
 };
 
 const checkRecipes = (context, add, checkIngredientId) => {
-  const { recipes, looksLikeDate } = context;
+  const { manifest, recipes, looksLikeDate } = context;
   const seen = new Set();
   const referenced = [];
   for (const [n, recipe] of objects(recipes?.recipes)) {
@@ -119,7 +128,10 @@ const checkRecipes = (context, add, checkIngredientId) => {
     for (const key of ['createdAt', 'updatedAt']) checkDay(add, 'recipes.json', at(key), recipe[key], looksLikeDate);
     checkImage(context, add, at('image'), recipe.image, referenced);
     checkSteps(add, at('steps'), recipe.steps);
-    for (const [k, line] of objects(recipe.ingredients)) checkIngredientId('recipes.json', at('ingredients', k), line);
+    for (const [k, line] of objects(recipe.ingredients)) {
+      checkIngredientId('recipes.json', at('ingredients', k), line);
+      checkUnitVersion(add, manifest.version, 'recipes.json', at('ingredients', k, 'unit'), line.unit);
+    }
   }
   return { count: recipes.recipes.length, recipeIds: seen, referenced };
 };
@@ -148,6 +160,7 @@ const checkItem = ({ manifest, units, kinds }, add, path, item) => {
     add('warning', 'unknown-item-kind', 'userData.json', [...path, 'kind'], { value: item.kind });
   }
   checkKindVersion(add, manifest.version, 'userData.json', [...path, 'kind'], item.kind);
+  checkUnitVersion(add, manifest.version, 'userData.json', [...path, 'unit'], item.unit);
 };
 
 const checkUserData = (context, add, checkIngredientId, found) => {

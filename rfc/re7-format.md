@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Format version | **3** |
+| Format version | **4** |
 | Status | Stable |
 | Date | 2026-12-27 |
 | Author | Cedric Darricau |
@@ -142,7 +142,7 @@ The file name is free. Recommended names are the slug of the title for one recip
 ```json
 {
   "format": "re7",
-  "version": 3,
+  "version": 4,
   "kind": "recipes",
   "exportedAt": "2026-12-27T10:00:00Z",
   "sharedBy": { "name": "Camille", "app": "Example", "appVersion": "1.0.0" },
@@ -235,7 +235,7 @@ The root is an object with one field, `recipes`. It is not a bare list.
 | `position` | integer, 0 to 10000 | yes | Order of the line, starting at 0. |
 
 - **No quantity** ("salt"): write `amount` 1 and `unit` `piece`, and keep the wording in `title`.
-- **Unit outside the list** ("a pinch"): use the closest unit, `piece` by default, and keep the wording in `title`: `1 pincée de sel`.
+- **Unit outside the list** ("a punnet"): use the closest unit, `piece` by default, and keep the wording in `title`: `1 barquette de fraises`.
 - An ingredient missing from the catalogue is allowed but discouraged: the consumer creates it from `name`, in the `grocery` aisle.
 
 ### 5.3 Week
@@ -403,12 +403,41 @@ Any other value in these lists is an error. Values are case-sensitive.
 | `cl` | centilitre | `volume` | 10 ml |
 | `dl` | decilitre | `volume` | 100 ml |
 | `l` | litre | `volume` | 1000 ml |
+| `cm` | centimetre | `length` | 10 mm |
+| `mm` | millimetre | `length` | 1 mm |
 | `càc` | teaspoon (*cuillère à café*) | `spoon` | 1 càc |
 | `càs` | tablespoon (*cuillère à soupe*) | `spoon` | 3 càc |
 | `quelques` | a few | `quelques` | |
+| `pincée` | pinch | `pincée` | |
 | `poignée` | handful | `poignée` | |
+| `louche` | ladle | `louche` | |
+| `verre` | glass | `verre` | |
+| `tasse` | cup | `tasse` | |
+| `goutte` | drop | `goutte` | |
+| `filet` | drizzle of a liquid | `filet` | |
+| `noix` | knob of a fat | `noix` | |
+| `gousse` | clove or pod | `gousse` | |
+| `tranche` | slice | `tranche` | |
+| `feuille` | leaf or sheet | `feuille` | |
+| `brin` | sprig | `brin` | |
+| `branche` | branch or stalk | `branche` | |
+| `botte` | bunch of vegetables or herbs | `botte` | |
+| `bouquet` | bunch of herbs | `bouquet` | |
+| `sachet` | sachet or bag | `sachet` | |
+| `boîte` | tin or box | `boîte` | |
+| `pot` | pot or jar | `pot` | |
+| `paquet` | packet | `paquet` | |
 
-The accents of `càc`, `càs` and `poignée` MUST be in composed form (Unicode NFC): `à` is the single character U+00E0.
+The values are French words in the singular, whatever the amount: 2 slices are `"amount": 2, "unit": "tranche"`. Their plural is a matter of display. `cm`, `mm` and every value from `pincée` on, except `poignée`, exist since version 4.
+
+A unit whose family is itself is never converted nor added to another one: glasses, cups and tins have no fixed size.
+
+Two words have another meaning in French, which is **not** a unit here:
+
+- `filet` is a drizzle of a liquid (`1 filet d’huile`). Fillets of fish or meat are pieces: `2 filets de poulet` is 2 `piece`.
+- `noix` is a knob of a fat (`1 noix de beurre`). Nuts and scallops are pieces: `3 noix` is 3 `piece`.
+
+Accents MUST be in composed form (Unicode NFC): the `à` of `càc` is the single character U+00E0.
 
 ### 8.2 Courses
 
@@ -499,7 +528,7 @@ The shopping list has one line per ingredient and unit family, so that 500 g and
 
 Families are those of [8.1](#81-units). The normalized name has no combining marks (step 1 of the slug), no spaces at both ends, single spaces inside, and is in lower case.
 
-`delta` and `hiddenBaseAmount` are in the base unit of the family: gram for `mass`, millilitre for `volume`, teaspoon for `spoon`, the unit itself otherwise. Adding 500 g of flour is `"delta": 500`, and adding 1 kg is `"delta": 1000`.
+`delta` and `hiddenBaseAmount` are in the base unit of the family: gram for `mass`, millilitre for `volume`, millimetre for `length`, teaspoon for `spoon`, the unit itself otherwise. Adding 500 g of flour is `"delta": 500`, and adding 1 kg is `"delta": 1000`.
 
 The line of an ingredient whose `cumulable` is `false` has no family. Its two values are in the unit of the line, which is the unit of its first ingredient line, without any conversion: 2 `càs` of oil count for 2, not 6. The quantity shown never exceeds 1.
 
@@ -517,7 +546,7 @@ The content of an archive MAY be written as a single JSON object, in a `.json` f
 ```json
 {
   "format": "re7",
-  "version": 3,
+  "version": 4,
   "kind": "recipes",
   "exportedAt": "2026-12-27T10:00:00Z",
   "ingredients": [{ "id": "5b1f0c52-6a0e-4c1b-9d0a-2f6f3a7f1c06", "name": "Tomates", "slug": "tomates", "kind": "fruits_and_vegetables" }],
@@ -554,13 +583,14 @@ Every change of the format increments `version`, even the addition of a field or
 
 - A consumer MUST refuse a version newer than those it knows, and SHOULD ask its user to update it.
 - A consumer SHOULD accept older versions, and convert them.
-- A new producer SHOULD write version 3.
+- A new producer SHOULD write version 4.
 
 | Version | Change | Conversion from the previous version |
 |---|---|---|
 | 1 | First version. | |
 | 2 | `shoppingAdjustments`: one line per unit **family**, quantities in the base unit. | See below. |
 | 3 | New ingredient kind `drinks`. | Nothing but the version. |
+| 4 | 20 new [units](#81-units): lengths, kitchen measures, portions and containers. | Nothing but the version. |
 
 **From 1 to 2.** In version 1, a line key ends with a unit: `<ingredientId>:kg` or `free:<name>:cl`. For each adjustment whose key ends with a unit of the families `mass`, `volume` or `spoon`:
 
@@ -569,6 +599,8 @@ Every change of the format increments `version`, even the addition of a field or
 3. merge the adjustments that now share the same key: add their `delta`; the line is hidden only if all were, and in that case add their `hiddenBaseAmount`.
 
 Some files of version 1 use the kind `drinks`. Consumers SHOULD accept it.
+
+**From 3 to 4.** A producer that uses one of these units MUST write version 4: a consumer of version 3 refuses the whole file. Consumers SHOULD NOT guess a new unit from the `title` of an older line: `2 filets de poulet` in `piece` is right.
 
 ## 13. Import
 
@@ -650,5 +682,6 @@ Re7 accepts some files that break a rule of this document. Producers MUST NOT re
 | Unique names, safe paths, ZIP64, sizes and CRC-32 ([2.1](#21-zip-rules)) | Keeps one of the duplicates, ignores unsafe paths, reads ZIP64, checks neither CRC-32 nor every declared size. |
 | UTF-8 ([2.2](#22-json-files)) | Replaces invalid bytes. |
 | Type of `counts`, `slug`, `searchTerms`, `servingsKind` | Not checked. |
+| Units of version 4 in an older file ([12](#12-versions)) | Accepts them. |
 | Whole minutes ([5.6](#56-times)) | Rounds a decimal time, and reads a negative one, or one that is not a number, as unknown. |
 | Dates, `kind`, `ingredientId` and `hiddenBaseAmount` in `userData.json` | Not checked. |

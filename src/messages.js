@@ -61,12 +61,13 @@ const en = {
   'ingredient-not-in-catalogue': (p) => `Ingredient missing from ingredients.json: "${quote(p.value)}".`,
   'author-tag-prefix': (p) => `An author tag should start with "@": "${quote(p.value)}".`,
   'kind-needs-version-3': (p) => `"${p.value}" exists since version 3 only.`,
+  'unit-needs-version-4': (p) => `"${p.value}" exists since version 4 only.`,
   'backup-without-user-data': () => 'A backup should contain personal data (userData.json).',
   'unknown-recipe': (p) => `No recipe of this file has this id: "${quote(p.value)}".`,
   'missing-date': () => 'Date missing.',
   'unknown-item-unit': (p) => `Unknown unit: "${quote(p.value)}".`,
   'unknown-item-kind': (p) => `Unknown category, read as "grocery": "${quote(p.value)}".`,
-  'legacy-line-key': (p) => `Version 1 line key: "${quote(p.value)}". Since version 2 it ends with a unit family.`,
+  'legacy-line-key': (p) => `Line key ending with a unit: "${quote(p.value)}". Since version 2 it ends with a unit family.`,
 };
 
 const fr = {
@@ -120,12 +121,13 @@ const fr = {
   'ingredient-not-in-catalogue': (p) => `Ingrédient absent de ingredients.json : « ${quote(p.value)} ».`,
   'author-tag-prefix': (p) => `Un tag d’auteur devrait commencer par « @ » : « ${quote(p.value)} ».`,
   'kind-needs-version-3': (p) => `« ${p.value} » n’existe que depuis la version 3.`,
+  'unit-needs-version-4': (p) => `« ${p.value} » n’existe que depuis la version 4.`,
   'backup-without-user-data': () => 'Une sauvegarde devrait contenir les données personnelles (userData.json).',
   'unknown-recipe': (p) => `Aucune recette du fichier n’a cet identifiant : « ${quote(p.value)} ».`,
   'missing-date': () => 'Date absente.',
   'unknown-item-unit': (p) => `Unité inconnue : « ${quote(p.value)} ».`,
   'unknown-item-kind': (p) => `Rayon inconnu, lu comme « grocery » : « ${quote(p.value)} ».`,
-  'legacy-line-key': (p) => `Clé de ligne de la version 1 : « ${quote(p.value)} ». Depuis la version 2, elle finit par une famille d’unité.`,
+  'legacy-line-key': (p) => `Clé de ligne finissant par une unité : « ${quote(p.value)} ». Depuis la version 2, elle finit par une famille d’unité.`,
 };
 
 export const MESSAGES = { en, fr };

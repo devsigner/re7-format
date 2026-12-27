@@ -23,7 +23,7 @@ node bin/re7-validate.js examples/recipe-share.re7
 
 ```
 ✔ examples/recipe-share.re7: valid
-  archive, recipes, version 3: 1 recipe(s), 5 ingredient(s), 1 image(s)
+  archive, recipes, version 4: 1 recipe(s), 5 ingredient(s), 1 image(s)
 ```
 
 | Option | Effect |

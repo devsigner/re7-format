@@ -16,7 +16,7 @@
     "version": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 3
+      "maximum": 4
     },
     "kind": {
       "type": "string",

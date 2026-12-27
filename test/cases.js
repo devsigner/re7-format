@@ -83,7 +83,7 @@ export const ERRORS = [
   // Manifest
   ['wrong format', 'not-re7', '', manifest((m) => void (m.format = 'zip'))],
   ['no version', 'missing-version', '', manifest((m) => void delete m.version)],
-  ['newer version', 'newer-version', '', manifest((m) => void (m.version = 4))],
+  ['newer version', 'newer-version', '', manifest((m) => void (m.version = 5))],
   ['version 0', 'unsupported-version', '', manifest((m) => void (m.version = 0))],
   ['fractional version', 'unsupported-version', '', manifest((m) => void (m.version = 1.5))],
   ['unknown kind of file', 'unknown-value', 'manifest.json#/kind', manifest((m) => void (m.kind = 'menu'))],
@@ -180,6 +180,9 @@ export const WARNINGS = [
   ['ingredient missing from the catalogue', 'ingredient-not-in-catalogue', `${R}/ingredients/0/ingredientId`, share((files) => void files['ingredients.json'].ingredients.shift())],
   ['author tag without @', 'author-tag-prefix', `${R}/author/tag`, recipe((r) => void (r.author.tag = 'camille'))],
   ['drinks in version 2', 'kind-needs-version-3', `${I}/kind`, share((files) => { files['manifest.json'].version = 2; files['ingredients.json'].ingredients[0].kind = 'drinks'; })],
+  ['pinch in version 3', 'unit-needs-version-4', `${R}/ingredients/4/unit`, share((files) => void (files['manifest.json'].version = 3))],
+  ['tin among the free articles of version 3', 'unit-needs-version-4', 'userData.json#/manualItems/0/unit', backup((files) => { files['manifest.json'].version = 3; files['userData.json'].manualItems[0].unit = 'boîte'; })],
+  ['slice in the cupboard of version 3', 'unit-needs-version-4', 'userData.json#/cupboard/0/unit', backup((files) => { files['manifest.json'].version = 3; files['userData.json'].cupboard[0].unit = 'tranche'; })],
   ['backup without personal data', 'backup-without-user-data', 'manifest.json#/kind', backup((files) => void delete files['userData.json'])],
   ['drinks article in version 2', 'kind-needs-version-3', 'userData.json#/manualItems/0/kind', backup((files) => void (files['manifest.json'].version = 2))],
   ['cupboard with an unknown ingredient', 'ingredient-not-in-catalogue', 'userData.json#/cupboard/0/ingredientId', userData((u) => void (u.cupboard[0].ingredientId = 'x'))],
@@ -194,6 +197,7 @@ export const WARNINGS = [
   ['unknown unit in the cupboard', 'unknown-item-unit', 'userData.json#/cupboard/0/unit', userData((u) => void (u.cupboard[0].unit = 'g.'))],
   ['unknown kind of article', 'unknown-item-kind', 'userData.json#/manualItems/0/kind', userData((u) => void (u.manualItems[0].kind = 'Boissons'))],
   ['line key of version 1', 'legacy-line-key', 'userData.json#/shoppingAdjustments/0/lineKey', userData((u) => void (u.shoppingAdjustments[0].lineKey = 'x:kg'))],
+  ['line key ending with a length unit', 'legacy-line-key', 'userData.json#/shoppingAdjustments/0/lineKey', userData((u) => void (u.shoppingAdjustments[0].lineKey = 'x:cm'))],
 ];
 
 const APP_DATES = { createdAt: '2026-02-06T09:00:00.123Z', updatedAt: '2026-02-07T18:30:00.456Z' };
@@ -203,6 +207,10 @@ export const ACCEPTED = [
   ['nulls for absent fields, milliseconds', backup((files) => {
     Object.assign(files['recipes.json'].recipes[0], APP_DATES, { prepTimeInMinutes: null, cookTimeInMinutes: null, week: null, averageRating: null });
     files['manifest.json'].sharedBy = null;
+  })],
+  ['version 3 without the units of version 4', share((files) => {
+    files['manifest.json'].version = 3;
+    files['recipes.json'].recipes[0].ingredients[4].unit = 'piece';
   })],
   ['version 1, streamed sizes, manifest last, offset dates', () => {
     const files = loadExample('backup');

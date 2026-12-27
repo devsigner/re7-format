@@ -6,6 +6,10 @@ Two things have versions here: the **format**, written in the `version` field of
 
 [Section 12 of the specification](rfc/re7-format.md#12-versions) is the reference. In short:
 
+### Version 4
+
+- 20 new units: `cm`, `mm`, `pincée`, `louche`, `verre`, `tasse`, `goutte`, `filet`, `noix`, `gousse`, `tranche`, `feuille`, `brin`, `branche`, `botte`, `bouquet`, `sachet`, `boîte`, `pot`, `paquet`.
+
 ### Version 3
 
 - New ingredient kind `drinks`.
@@ -19,6 +23,10 @@ Two things have versions here: the **format**, written in the `version` field of
 - First version: zip archive, `manifest.json`, `ingredients.json`, `recipes.json`, `userData.json`, `images/`, and the JSON variant.
 
 ## Repository
+
+### 1.1.0 (2026-12-27)
+
+- Specification, schemas, validator and examples of version 4 of the format.
 
 ### 1.0.1 (2026-12-27)
 

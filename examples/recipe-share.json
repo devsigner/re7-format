@@ -1,6 +1,6 @@
 {
   "format": "re7",
-  "version": 3,
+  "version": 4,
   "kind": "recipes",
   "exportedAt": "2026-12-27T10:00:00Z",
   "sharedBy": {
@@ -125,7 +125,7 @@
           "name": "Sel",
           "title": "1 pincée de sel",
           "amount": 1,
-          "unit": "piece",
+          "unit": "pincée",
           "position": 4
         }
       ],

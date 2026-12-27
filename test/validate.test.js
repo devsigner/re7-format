@@ -22,7 +22,7 @@ describe('examples', () => {
 
   it('summarizes the backup', async () => {
     const { summary } = await validate(zipOf(loadExample('backup')));
-    assert.deepEqual(summary, { container: 'archive', kind: 'backup', version: 3, recipes: 2, ingredients: 9, images: 2, remoteImages: 0 });
+    assert.deepEqual(summary, { container: 'archive', kind: 'backup', version: 4, recipes: 2, ingredients: 9, images: 2, remoteImages: 0 });
   });
 });
 
@@ -37,7 +37,7 @@ describe('errors', () => {
 
   it('reports nothing else about a newer version', async () => {
     const files = loadExample('recipe-share');
-    files['manifest.json'].version = 4;
+    files['manifest.json'].version = 5;
     files['recipes.json'].recipes[0].title = '';
     const report = await validate(zipOf({ ...files, 'notes.txt': 'x' }));
     assert.deepEqual(report.issues.map(({ code }) => code), ['newer-version']);
