@@ -47,6 +47,11 @@ for (const browserType of [chromium, webkit]) {
       page.setInputFiles('#file', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
     const outcome = (page, expected) => page.waitForSelector(`#status[data-outcome="${expected}"]`);
 
+    it('links the name of the author in the footer', withPage(async (page) => {
+      const author = page.locator('footer').getByRole('link', { name: 'Cedric Darricau', exact: true });
+      assert.equal(await author.getAttribute('href'), 'https://darricau.dev/');
+    }));
+
     it('validates the example', withPage(async (page) => {
       await page.click('#sample');
       await outcome(page, 'valid');
